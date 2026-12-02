@@ -38,11 +38,18 @@ dates, so these local times stay correct all year. If the PC's zone is different
 1. Set user environment variables (System Properties → Environment Variables → User):
    `RH_ACCOUNT_NUMBER` = the bot's agentic Robinhood account number;
    `TRADING_WEBHOOK_URL` = your Slack or Discord webhook URL.
-2. Make sure `claude` and `python` are on PATH for your account (`where claude`, `where python`),
-   and `pip install -r requirements.txt` has been run.
+2. Create the venv in the repo: `py -m venv .venv`, then
+   `.venv\Scripts\python -m pip install -r requirements.txt`. The scripts (`scripts\env.ps1`)
+   put `.venv\Scripts` first on PATH, and the hooks call `.venv\Scripts\python.exe` directly.
+   If the venv is missing, the order guard exits 2, so every order is blocked (fails closed).
+   `claude` is found on PATH or at `%USERPROFILE%\.local\bin\claude.exe`.
 3. Make sure the Robinhood MCP is available to Claude Code on this PC
-   (`claude mcp list` from the repo folder should show Robinhood).
-4. Test once by hand: right-click the Open task → Run, then check `logs\` and `journal\`.
+   (`claude mcp list` from the repo folder should show Robinhood). The claude.ai connector shows
+   up as `mcp__claude_ai_Robinhood__*`; settings, hooks and the guard accept that prefix and
+   the plain `mcp__Robinhood__*` one.
+4. Open `claude` once in the repo folder and accept "trust this folder". Until then headless
+   runs ignore the project's allow rules and every Robinhood read is denied.
+5. Test once by hand: right-click the Open task → Run, then check `logs\` and `journal\`.
 
 ## Notes
 - The bot itself checks the NYSE calendar, so holidays are harmless no-ops.

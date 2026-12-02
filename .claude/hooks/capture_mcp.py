@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""PostToolUse hook for mcp__Robinhood__.* -- saves every raw tool response to
+"""PostToolUse hook for mcp__(claude_ai_)?Robinhood__.* -- saves every raw tool response to
 logs/<run_id>/mcp/NNN_<tool>.json so Python reads market data straight from the tool
 output. Claude never retypes prices. Never blocks: always exits 0."""
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,7 +17,9 @@ ROOT = Path(os.environ.get("TRADING_BOT_ROOT") or os.environ.get("CLAUDE_PROJECT
 
 def capture(payload: dict, root: Path) -> Path | None:
     tool = payload.get("tool_name", "")
-    if not tool.startswith("mcp__Robinhood__"):
+    # stdlib only (same pattern as src.common.RH_TOOL_PREFIX) so a read is never lost to an import
+    m = re.match(r"^mcp__(?:claude_ai_)?Robinhood__", tool)
+    if not m:
         return None
     try:
         run = json.loads((root / "state" / "current_run.json").read_text(encoding="utf-8"))
@@ -26,7 +29,7 @@ def capture(payload: dict, root: Path) -> Path | None:
     out = root / "logs" / run_id / "mcp"
     out.mkdir(parents=True, exist_ok=True)
     n = len(list(out.glob("*.json"))) + 1
-    short = tool.replace("mcp__Robinhood__", "")
+    short = tool[m.end():]
     path = out / f"{n:03d}_{short}.json"
     path.write_text(json.dumps({
         "captured_at": datetime.now(timezone.utc).isoformat(),

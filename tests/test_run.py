@@ -37,11 +37,16 @@ def test_preflight_kill_blocks_entries(limits):
 
 
 # ---------------------------------------------------------------- ingest
-def _cap(d: Path, n, tool, data, as_blocks=False):
+def _cap(d: Path, n, tool, data, as_blocks=False, prefix="mcp__Robinhood__"):
     resp = {"data": data, "guide": "..."}
     if as_blocks:
         resp = [{"type": "text", "text": json.dumps(resp)}]
-    (d / f"{n:03d}_{tool}.json").write_text(json.dumps({"tool_name": "mcp__Robinhood__" + tool, "tool_response": resp}))
+    (d / f"{n:03d}_{tool}.json").write_text(json.dumps({"tool_name": prefix + tool, "tool_response": resp}))
+
+
+def test_ingest_claude_ai_connector_prefix(tmp_path):
+    _cap(tmp_path, 1, "get_equity_positions", {"positions": []}, prefix="mcp__claude_ai_Robinhood__")
+    assert R.ingest_captures(tmp_path)["broker_positions"] == []
 
 
 def test_ingest_real_shapes(tmp_path):
@@ -76,6 +81,11 @@ def test_capture_hook_writes_raw(tmp_path):
     assert p.returncode == 0
     files = list((tmp_path / "logs" / "r1" / "mcp").glob("*.json"))
     assert len(files) == 1 and json.loads(files[0].read_text())["tool_input"] == {"symbols": ["SPY"]}
+    payload["tool_name"] = "mcp__claude_ai_Robinhood__get_equity_quotes"
+    subprocess.run([sys.executable, str(REPO / ".claude/hooks/capture_mcp.py")], input=json.dumps(payload),
+                   text=True, capture_output=True, env=env)
+    names = sorted(f.name for f in (tmp_path / "logs" / "r1" / "mcp").glob("*.json"))
+    assert names == ["001_get_equity_quotes.json", "002_get_equity_quotes.json"]
 
 
 # ---------------------------------------------------------------- execute (paper, end to end)

@@ -21,7 +21,7 @@ from src import calendar as cal
 from src import ledger as L
 from src import notify, paper, signals
 from src.common import (APPROVED_PATH, CURRENT_RUN_PATH, JOURNAL, KILL_PATH, LEDGER_PATH, LOGS,
-                        load_limits, load_universe, read_json, read_mode, write_json)
+                        load_limits, load_universe, read_json, read_mode, rh_tool, write_json)
 from src.sizing import size_position
 
 
@@ -113,7 +113,7 @@ def ingest_captures(capture_dir: Path) -> dict:
     quotes, bars, earnings, positions, notes = {}, {}, {}, None, []
     for path in sorted(Path(capture_dir).glob("*.json")):
         cap = json.loads(path.read_text(encoding="utf-8"))
-        tool = cap["tool_name"].replace("mcp__Robinhood__", "")
+        tool = rh_tool(cap["tool_name"]) or cap["tool_name"]
         try:
             data = _parse_response(cap["tool_response"])["data"]
         except Exception as e:

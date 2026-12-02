@@ -1,6 +1,7 @@
 """Feeds sample PreToolUse JSON to the real hook script in a temp repo copy."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -57,6 +58,16 @@ def test_valid_order_allowed_in_live(root):
     assert call(root) == ("allow", "")
     run = json.loads((root / "state" / "current_run.json").read_text())
     assert run["entries"][0]["symbol"] == "JPM"
+
+
+def test_claude_ai_connector_prefix_is_guarded_the_same(root):
+    # Claude Code exposes the claude.ai Robinhood connector as mcp__claude_ai_Robinhood__*
+    assert call(root, tool="mcp__claude_ai_Robinhood__place_equity_order") == ("allow", "")
+    assert call(root, tool="mcp__claude_ai_Robinhood__place_option_order")[0] == "deny"
+    assert call(root, tool="mcp__claude_ai_Robinhood__place_equity_order", acct="123")[0] == "deny"
+    (root / "state" / "mode").write_text("paper\n")
+    assert call(root, tool="mcp__claude_ai_Robinhood__place_equity_order")[0] == "deny"
+    assert call(root, tool="mcp__Evil_Robinhood__place_equity_order")[0] == "deny"
 
 
 def test_valid_order_denied_in_paper(root):
@@ -191,9 +202,16 @@ def test_garbage_input_fails_closed(root):
 def test_settings_wiring():
     s = json.loads((REPO / ".claude" / "settings.json").read_text())
     pre = s["hooks"]["PreToolUse"][0]
-    assert pre["matcher"] == "mcp__Robinhood__place_.*" and "guard_order.py" in pre["hooks"][0]["command"]
+    cmd = pre["hooks"][0]["command"]
+    assert "guard_order.py" in cmd and cmd.rstrip().endswith("|| exit 2")  # fails closed if it can't run
+    for name in ["mcp__Robinhood__place_equity_order", "mcp__claude_ai_Robinhood__place_equity_order"]:
+        assert re.fullmatch(pre["matcher"], name)
+    assert not re.fullmatch(pre["matcher"], "mcp__claude_ai_Robinhood__get_accounts")
     deny = set(s["permissions"]["deny"])
-    for t in ["place_equity_order", "place_advanced_order", "place_option_order", "place_crypto_order",
-              "exercise_option", "get_bank_accounts", "get_credit_card_account", "cancel_equity_order"]:
-        assert "mcp__Robinhood__" + t in deny
+    allow = set(s["permissions"]["allow"])
+    for prefix in ["mcp__Robinhood__", "mcp__claude_ai_Robinhood__"]:
+        for t in ["place_equity_order", "place_advanced_order", "place_option_order", "place_crypto_order",
+                  "exercise_option", "get_bank_accounts", "get_credit_card_account", "cancel_equity_order"]:
+            assert prefix + t in deny
+        assert prefix + "get_equity_quotes" in allow
     assert "Edit(.claude/**)" in deny and "Edit(config/limits.yaml)" in deny

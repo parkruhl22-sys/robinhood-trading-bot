@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for mcp__Robinhood__place_.*  -- the last line of defence.
+"""PreToolUse hook for mcp__(claude_ai_)?Robinhood__place_.*  -- the last line of defence.
 
 Reads config/limits.yaml, config/universe.yaml, state/ledger.json, state/mode, state/KILL,
 state/current_run.json and state/approved_orders.json. Denies any order that breaks a rule.
@@ -18,7 +18,7 @@ ROOT = Path(os.environ.get("TRADING_BOT_ROOT") or os.environ.get("CLAUDE_PROJECT
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src import ledger as L  # noqa: E402
-from src.common import load_limits, load_universe, read_json, read_mode, write_json  # noqa: E402
+from src.common import load_limits, load_universe, read_json, read_mode, rh_tool, write_json  # noqa: E402
 
 
 def _num(v):
@@ -41,7 +41,9 @@ def decide(tool_name: str, ti: dict, root: Path, env: dict) -> tuple[bool, str]:
     universe = load_universe(root)
     o = limits["orders"]
 
-    if tool_name not in o["allowed_tools"]:
+    # limits.yaml lists canonical mcp__Robinhood__* names; accept the claude.ai connector prefix too.
+    short = rh_tool(tool_name)
+    if short is None or f"mcp__Robinhood__{short}" not in o["allowed_tools"]:
         return False, f"{tool_name} is not an allowed order tool"
     if read_mode(root) != "live":
         return False, "paper mode: real orders are disabled (state/mode is not 'live')"

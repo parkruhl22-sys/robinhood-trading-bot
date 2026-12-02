@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 import yaml
@@ -18,6 +19,17 @@ MODE_PATH = STATE / "mode"
 KILL_PATH = STATE / "KILL"
 CURRENT_RUN_PATH = STATE / "current_run.json"
 APPROVED_PATH = STATE / "approved_orders.json"
+
+
+# Claude Code names the Robinhood tools mcp__claude_ai_Robinhood__* when the MCP comes from a
+# claude.ai connector, and mcp__Robinhood__* when it is a local server named "Robinhood".
+RH_TOOL_PREFIX = re.compile(r"^mcp__(?:claude_ai_)?Robinhood__")
+
+
+def rh_tool(name: str) -> str | None:
+    """Short Robinhood tool name ('place_equity_order'), or None if not a Robinhood tool."""
+    m = RH_TOOL_PREFIX.match(name or "")
+    return name[m.end():] if m else None
 
 
 def load_yaml(path: Path) -> dict:
