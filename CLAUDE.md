@@ -23,7 +23,7 @@ extended hours · daily −3% / weekly −6% stop new entries · −15% from pea
 (only Parker deletes it) · no re-buy within 30 days of a loss sale.
 
 ## Enforcement (don't touch)
-`.claude/hooks/guard_order.py` (PreToolUse on `mcp__Robinhood__place_.*`, fails closed) ·
+`.claude/hooks/guard_order.py` (PreToolUse on `mcp__(claude_ai_)?Robinhood__place_.*`, fails closed) ·
 `.claude/settings.json` deny rules (all order tools while paper, options, banking, settings,
 edits to `.claude/`, limits, mode, KILL) · `.claude/hooks/capture_mcp.py` (raw data capture).
 Never run with `--bare`. Order types: limit, stop_market, OCO only. Regular hours only.
