@@ -1,0 +1,16 @@
+.env
+.env.*
+*.local
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# runtime state and raw run data stay on the machine
+state/ledger.json
+state/KILL
+state/current_run.json
+state/approved_orders.json
+logs/*
+!logs/.gitkeep
+.claude/settings.local.json

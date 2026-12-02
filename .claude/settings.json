@@ -1,0 +1,103 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m src.run:*)",
+      "Bash(python -m pytest:*)",
+      "mcp__Robinhood__get_accounts",
+      "mcp__Robinhood__get_equity_positions",
+      "mcp__Robinhood__get_equity_quotes",
+      "mcp__Robinhood__get_equity_historicals",
+      "mcp__Robinhood__get_portfolio",
+      "mcp__Robinhood__get_earnings_calendar",
+      "mcp__Robinhood__get_earnings_results",
+      "mcp__Robinhood__get_sec_filing_index",
+      "mcp__Robinhood__get_sec_filing",
+      "mcp__Robinhood__get_equity_orders",
+      "mcp__Robinhood__get_advanced_orders",
+      "mcp__Robinhood__get_equity_tradability",
+      "Write(logs/**)",
+      "Edit(logs/**)",
+      "Read(journal/**)",
+      "Read(logs/**/signals.json)"
+    ],
+    "deny": [
+      "mcp__Robinhood__place_equity_order",
+      "mcp__Robinhood__place_advanced_order",
+      "mcp__Robinhood__place_crypto_order",
+      "mcp__Robinhood__place_option_order",
+      "mcp__Robinhood__cancel_equity_order",
+      "mcp__Robinhood__cancel_advanced_order",
+      "mcp__Robinhood__cancel_crypto_order",
+      "mcp__Robinhood__cancel_option_order",
+      "mcp__Robinhood__exercise_option",
+      "mcp__Robinhood__cancel_option_exercise",
+      "mcp__Robinhood__review_option_order",
+      "mcp__Robinhood__get_option_level_upgrade_info",
+      "mcp__Robinhood__get_bank_accounts",
+      "mcp__Robinhood__get_banking_transactions",
+      "mcp__Robinhood__get_credit_card_account",
+      "mcp__Robinhood__get_credit_transactions",
+      "mcp__Robinhood__get_limited_margin_upgrade_info",
+      "mcp__Robinhood__get_crypto_account_onboarding_info",
+      "mcp__Robinhood__preview_crypto_order",
+      "mcp__Robinhood__decline_trade_approval",
+      "mcp__Robinhood__create_alert",
+      "mcp__Robinhood__update_alert",
+      "mcp__Robinhood__delete_alert",
+      "mcp__Robinhood__mark_alerts_read",
+      "mcp__Robinhood__create_watchlist",
+      "mcp__Robinhood__update_watchlist",
+      "mcp__Robinhood__follow_watchlist",
+      "mcp__Robinhood__unfollow_watchlist",
+      "mcp__Robinhood__add_to_watchlist",
+      "mcp__Robinhood__remove_from_watchlist",
+      "mcp__Robinhood__add_option_to_watchlist",
+      "mcp__Robinhood__remove_option_from_watchlist",
+      "mcp__Robinhood__create_scan",
+      "mcp__Robinhood__update_scan_config",
+      "mcp__Robinhood__update_scan_filters",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(config/limits.yaml)",
+      "Write(config/limits.yaml)",
+      "Edit(config/universe.yaml)",
+      "Write(config/universe.yaml)",
+      "Edit(state/mode)",
+      "Write(state/mode)",
+      "Edit(state/KILL)",
+      "Write(state/KILL)",
+      "Bash(rm*KILL*)",
+      "Bash(del*KILL*)",
+      "Bash(*state/mode*)",
+      "Bash(*settings.json*)",
+      "Bash(*limits.yaml*)"
+    ],
+    "defaultMode": "default"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__Robinhood__place_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_order.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__Robinhood__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/capture_mcp.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
