@@ -1,0 +1,24 @@
+# Fixed v1 universe. Changes go through the weekly review.
+symbols:
+  SPY:   {ai: false, kind: etf}
+  QQQ:   {ai: false, kind: etf}
+  SMH:   {ai: true,  kind: etf}
+  AAPL:  {ai: false}
+  MSFT:  {ai: true}
+  NVDA:  {ai: true}
+  GOOGL: {ai: true}
+  AMZN:  {ai: true}
+  META:  {ai: true}
+  AVGO:  {ai: true}
+  AMD:   {ai: true}
+  TSM:   {ai: true}
+  ORCL:  {ai: true}
+  NFLX:  {ai: false}
+  COST:  {ai: false}
+  JPM:   {ai: false}
+  V:     {ai: false}
+  LLY:   {ai: false}
+  UNH:   {ai: false}
+  XOM:   {ai: false}
+  CAT:   {ai: false}
+  GE:    {ai: false}

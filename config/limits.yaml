@@ -1,0 +1,61 @@
+# Single source of truth for every guardrail. Python (sizing.py, paper.py) and the
+# order hook (.claude/hooks/guard_order.py) both read this file.
+# Changing it is a strategy change: weekly review + CHANGELOG.md + Parker's approval.
+
+starting_equity: 5000.00
+
+risk:
+  per_trade_pct: 0.01             # 1% of equity risked per trade
+  per_trade_pct_live_phase1: 0.005  # 0.5% during the first live phase
+  live_phase: 0                   # 0 = paper, 1 = first live phase ($1,000), 2 = $2,500, 3 = $5,000
+
+position:
+  max_position_pct: 0.20          # max 20% of equity in one name
+  max_positions: 4
+  max_invested_pct: 0.90
+  ai_theme_cap_pct: 0.50          # across all names tagged ai: true
+  max_new_entries_per_run: 2
+  allow_averaging_down: false
+
+loss_limits:
+  daily_loss_pct: -0.03           # no new entries for the rest of the day
+  weekly_loss_pct: -0.06          # no new entries for the rest of the ISO week
+  kill_drawdown_pct: -0.15        # from equity peak; creates state/KILL
+
+wash_sale_days: 30                # no re-buy within 30 days of a loss sale (any account)
+
+stops:
+  atr_period: 14
+  atr_mult: 2.5
+  time_stop_trading_days: 20      # exit if no progress after 20 trading days
+
+signals:
+  sma_fast: 50
+  sma_slow: 200
+  momentum_lookbacks: [63, 126]   # ~3 and ~6 months of trading days
+  momentum_skip_days: 5
+  earnings_blackout_trading_days: 3
+  max_candidates_reviewed: 3
+
+orders:
+  allowed_types: [limit, stop_market]   # plus OCO via place_advanced_order
+  allowed_market_hours: [regular_hours]
+  allowed_tools:
+    - mcp__Robinhood__place_equity_order
+    - mcp__Robinhood__place_advanced_order
+  account_env_var: RH_ACCOUNT_NUMBER    # the one agentic account; never in the repo
+
+paper:
+  slippage_pct: 0.0005            # 0.05% on every simulated fill
+
+crypto:
+  enabled: false
+  allowed: [BTC, ETH]
+  max_pct: 0.10
+
+schedule:
+  open_run_et: "09:45"
+  close_run_et: "15:30"
+  open_entry_deadline_et: "10:30"   # later than this: manage stops only
+  close_deadline_et: "15:50"
+  deadman_et: "10:15"
